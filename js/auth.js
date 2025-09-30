@@ -19,7 +19,7 @@ class AuthSystem {
             if (window.location.pathname.includes('login.html') || window.location.pathname.includes('register.html')) {
                 this.showNotification('You are already logged in!', 'success');
                 setTimeout(() => {
-                    window.location.href = 'home.html';
+                    window.location.href = 'index.html';
                 }, 1500);
             }
         } else {
@@ -257,7 +257,7 @@ class AuthSystem {
         
         // Redirect to home page
         setTimeout(() => {
-            window.location.href = 'home.html';
+            window.location.href = 'index.html';
         }, 1500);
 
         } catch (error) {
@@ -340,7 +340,7 @@ class AuthSystem {
         
         // Redirect to home page
         setTimeout(() => {
-            window.location.href = 'home.html';
+            window.location.href = 'index.html';
         }, 2000);
 
         } catch (error) {
@@ -457,7 +457,7 @@ class AuthSystem {
         this.showNotification('Logged out successfully', 'success');
         this.updateNavbar();
         setTimeout(() => {
-            window.location.href = 'home.html';
+            window.location.href = 'index.html';
         }, 1000);
     }
 

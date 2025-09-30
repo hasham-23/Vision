@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bestro - Components</title>
+    <title>beastro - Components</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -15,18 +15,12 @@
             <div class="nav-logo-section">
                 <a href="index.html" class="nav-logo">
                     <i class="fas fa-gamepad"></i>
-                    <span>Bestro</span>
+                    <span>Beastro</span>
                 </a>
             </div>
             
             <div class="nav-menu-section">
                 <ul class="nav-menu">
-                    <li class="nav-item">
-                        <a href="index.html" class="nav-link">
-                            <i class="fas fa-home"></i>
-                            Home
-                        </a>
-                    </li>
                     <li class="nav-item">
                         <a href="products.html" class="nav-link">
                             <i class="fas fa-box"></i>
@@ -581,7 +575,7 @@
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
-                    <h3>Bestro</h3>
+                    <h3>beastro</h3>
                     <p>Your ultimate destination for premium gaming PC accessories and components.</p>
                     <div class="social-links">
                         <a href="#"><i class="fab fa-facebook"></i></a>
@@ -619,7 +613,7 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 Bestro. All rights reserved.</p>
+                <p>&copy; 2024 beastro. All rights reserved.</p>
             </div>
         </div>
     </footer>
@@ -970,8 +964,32 @@
         });
     </script>
     
+    <!-- Floating AI Bot (right bottom) -->
+    <div class="floating-ai-bot" id="floating-ai-bot">
+        <div class="ai-bot-circle" id="ai-bot-circle">
+            <i class="fas fa-robot"></i>
+        </div>
+        <div class="ai-chat-popup" id="ai-chat-popup">
+            <div class="chat-header">
+                <h4>beastro AI</h4>
+                <button class="close-chat" id="close-chat"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot-message"><p>Hello! How can I help you with gaming?</p></div>
+            </div>
+            <div class="chat-suggestions">
+                <button class="suggestion-btn" onclick="askQuickQuestion('Suggest a GPU for 1440p gaming')">Suggest GPU</button>
+                <button class="suggestion-btn" onclick="askQuickQuestion('PC build for under $1500')">$1500 Build</button>
+                <button class="suggestion-btn" onclick="askQuickQuestion('Best gaming headset?')">Best Headset</button>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chat-input" placeholder="Ask me anything...">
+                <button id="send-message"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
     <script src="js/script.js"></script>
     <script src="js/auth.js"></script>
     <script src="js/mobile-nav-fixed.js"></script>
-</body>
-</html> 
+    <script src="js/floating-bot.js"></script>

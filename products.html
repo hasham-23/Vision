@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bestro - Products</title>
+    <title>beastro - Products</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -15,18 +15,12 @@
             <div class="nav-logo-section">
                 <a href="index.html" class="nav-logo">
                     <i class="fas fa-gamepad"></i>
-                    <span>Bestro</span>
+                    <span>Beastro</span>
                 </a>
             </div>
             
             <div class="nav-menu-section">
                 <ul class="nav-menu">
-                    <li class="nav-item">
-                        <a href="index.html" class="nav-link">
-                            <i class="fas fa-home"></i>
-                            Home
-                        </a>
-                    </li>
                     <li class="nav-item">
                         <a href="products.html" class="nav-link active">
                             <i class="fas fa-box"></i>
@@ -701,7 +695,7 @@
         
         <div class="ai-chat-popup" id="ai-chat-popup">
             <div class="chat-header">
-                <h4>Bestro AI</h4>
+                <h4>beastro AI</h4>
                 <button class="close-chat" id="close-chat">
                     <i class="fas fa-times"></i>
                 </button>
@@ -739,7 +733,7 @@
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
-                    <h3>Bestro</h3>
+                    <h3>beastro</h3>
                     <p>Your ultimate destination for premium gaming PC accessories and components.</p>
                     <div class="social-links">
                         <a href="#"><i class="fab fa-facebook"></i></a>
@@ -778,7 +772,7 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 Bestro. All rights reserved.</p>
+                <p>&copy; 2024 beastro. All rights reserved.</p>
             </div>
         </div>
     </footer>
@@ -1220,33 +1214,52 @@
         }
 
         async function sendToGemini(message) {
+            // Robust network handling + meaningful errors + graceful fallback
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 12000); // 12s timeout
             try {
                 const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        contents: [{
-                            parts: [{
-                                text: `You are a helpful AI gaming assistant. The user asked: "${message}". Please provide a helpful, informative response about gaming, PC building, or tech advice. Keep it conversational and under 150 words.`
-                            }]
-                        }]
-                    })
+                        contents: [{ parts: [{ text: `You are a helpful AI gaming assistant. The user asked: "${message}". Please provide a helpful, accurate response about gaming/PC building in under 120 words.` }]}]
+                    }),
+                    signal: controller.signal,
+                    mode: 'cors'
                 });
 
-                const data = await response.json();
-                
-                if (data.candidates && data.candidates[0] && data.candidates[0].content) {
-                    const botResponse = data.candidates[0].content.parts[0].text;
-                    addBotMessage(botResponse);
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    const apiMsg = data?.error?.message || `HTTP ${response.status}`;
+                    addBotMessage(`API error: ${apiMsg}. I can still help: ${getFallbackResponse(message)}`);
+                    return;
+                }
+
+                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text && typeof text === 'string' && text.trim().length > 0) {
+                    addBotMessage(text);
                 } else {
-                    addBotMessage("I'm sorry, I couldn't process your request right now. Please try again in a moment.");
+                    // Safety or empty payload; provide useful fallback
+                    const reason = data?.promptFeedback?.safetyRatings ? 'blocked by safety filters' : 'no content returned';
+                    addBotMessage(`Response ${reason}. Here’s a quick tip: ${getFallbackResponse(message)}`);
                 }
             } catch (error) {
-                console.error('Error calling Gemini API:', error);
-                addBotMessage("I'm experiencing some technical difficulties. Please try again later or contact our support team.");
+                const msg = (error && (error.name === 'AbortError' ? 'Request timed out' : error.message)) || 'Network error';
+                addBotMessage(`Network issue (${msg}). Quick help: ${getFallbackResponse(message)}`);
+            } finally {
+                clearTimeout(timeout);
             }
+        }
+
+        function getFallbackResponse(q){
+            const s = q.toLowerCase();
+            if (s.includes('gpu') || s.includes('graphics')) return 'For 1440p high settings: NVIDIA RTX 4070/4070 Ti or RX 7800 XT offer great value. Pair with a modern 8-core CPU and 16–32GB DDR5.';
+            if (s.includes('mouse')) return 'Top mice: Logitech G Pro X Superlight, Razer DeathAdder V3 Pro, Zowie EC series. Pick based on grip (palm/claw/fingertip) and weight <65g.';
+            if (s.includes('headset')) return 'Great headsets: SteelSeries Arctis Nova Pro, HyperX Cloud Alpha, Razer BlackShark V2. Look for comfort, clear mic, and neutral tuning.';
+            if (s.includes('build') || s.includes('pc')) return 'Balanced $1200 build: i5-13400F / Ryzen 5 5600, RTX 4060 Ti / RX 7700 XT, 16GB DDR4/DDR5, 1TB NVMe, 650W 80+ Gold PSU, airflow case.';
+            if (s.includes('monitor')) return 'For esports: 1080p 240Hz (Fast IPS). For mixed use: 1440p 144–170Hz IPS. Enable VRR (G-Sync/FreeSync) and set overdrive to “Normal”.';
+            return 'Start with a clear budget and target resolution (1080p, 1440p, 4K). Balance CPU/GPU, ensure 16–32GB RAM, a quality PSU, and good airflow.';
         }
 
         function scrollToBottom() {

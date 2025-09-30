@@ -405,7 +405,7 @@ class CheckoutSystem {
                         <p><strong>Payment Method:</strong> ${this.getSelectedPaymentMethod()}</p>
                     </div>
                     <div class="success-actions">
-                        <a href="home.html" class="btn btn-primary">Continue Shopping</a>
+                        <a href="index.html" class="btn btn-primary">Continue Shopping</a>
                         <a href="profile.html" class="btn btn-secondary">View Orders</a>
                     </div>
                 </div>

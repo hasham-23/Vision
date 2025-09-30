@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bestro - Home</title>
+    <title>beastro - Home</title>
     <link rel="icon" type="image/png" href="icon.png">
     <link rel="stylesheet" href="styles.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
 </head>
 <body>
     <!-- Navigation -->
@@ -16,18 +17,13 @@
             <div class="nav-logo-section">
                 <a href="index.html" class="nav-logo">
                     <i class="fas fa-gamepad"></i>
-                    <span>Bestro</span>
+                    <span>Beastro</span>
                 </a>
             </div>
             
             <div class="nav-menu-section">
                 <ul class="nav-menu">
-                    <li class="nav-item">
-                        <a href="index.html" class="nav-link active">
-                            <i class="fas fa-home"></i>
-                            Home
-                        </a>
-                    </li>
+                    
                     <li class="nav-item">
                         <a href="products.html" class="nav-link">
                             <i class="fas fa-box"></i>
@@ -57,7 +53,7 @@
                 <!-- Search Bar -->
                 <div class="nav-search">
                     <div class="search-container">
-                        <input type="text" id="global-search" class="search-input" placeholder="Search products, components...">
+                        <input type="text" id="global-search" name="search" class="search-input" placeholder="Search products, components...">
                         <button type="button" id="search-btn" class="search-btn">
                             <i class="fas fa-search"></i>
                         </button>
@@ -74,10 +70,11 @@
                     <!-- Auth content will be populated by auth.js -->
                 </div>
                 <div class="nav-toggle">
-                    <span class="bar"></span>
-                    <span class="bar"></span>
-                    <span class="bar"></span>
-                </div>
+  <span class="bar"></span>
+  <span class="bar"></span>
+  <span class="bar"></span>
+</div>
+
             </div>
         </div>
     </nav>
@@ -109,6 +106,7 @@
             </div>
         </div>
     </div>
+     <script src="js/mobile-nav-fixed.js"></script>
 
     <!-- Home Section -->
     <section id="home" class="hero">
@@ -507,7 +505,7 @@
                     </div>
                     <div class="news-content">
                         <h3>Major Esports Tournament Announced</h3>
-                        <p>Bestro sponsors the biggest PC gaming tournament with $100,000 prize pool.</p>
+                        <p>beastro sponsors the biggest PC gaming tournament with $100,000 prize pool.</p>
                         <div class="news-meta">
                             <span class="news-date">1 day ago</span>
                             <a href="#" class="read-more">Read More</a>
@@ -579,85 +577,37 @@
         </div>
     </section>
 
-    <!-- Bestro Assistant Chatbot -->
-    <section class="ai-assistant">
-        <div class="container">
-            <h2 class="section-title">Bestro Assistant</h2>
-            <p class="section-subtitle">Get instant help with gaming setup, PC building, and tech advice!</p>
-            
-            <div class="chatbot-container">
-                <div class="chatbot-header">
-                    <div class="chatbot-avatar">
-                        <i class="fas fa-robot"></i>
-                    </div>
-                    <div class="chatbot-info">
-                        <h3>Bestro AI</h3>
-                        <span class="status online">Online</span>
-                    </div>
-                    <button class="chatbot-toggle" id="chatbot-toggle">
-                        <i class="fas fa-comments"></i>
-                    </button>
-                </div>
-                
-                <div class="chatbot-body" id="chatbot-body">
-                    <div class="chat-messages" id="chat-messages">
-                        <div class="message bot-message">
-                            <div class="message-avatar">
-                                <i class="fas fa-robot"></i>
-                            </div>
-                            <div class="message-content">
-                                <p>Hello! I'm your Bestro AI assistant. I can help you with:</p>
-                                <ul>
-                                    <li>🎮 Gaming setup recommendations</li>
-                                    <li>💻 PC building advice</li>
-                                    <li>🔧 Hardware troubleshooting</li>
-                                    <li>📊 Performance optimization</li>
-                                </ul>
-                                <p>What would you like to know about?</p>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="chat-input-area">
-                        <div class="quick-questions">
-                            <button class="quick-question" onclick="askQuickQuestion('What gaming mouse should I buy?')">
-                                Best gaming mouse?
-                            </button>
-                            <button class="quick-question" onclick="askQuickQuestion('How to build a gaming PC?')">
-                                Build gaming PC?
-                            </button>
-                            <button class="quick-question" onclick="askQuickQuestion('Gaming headset recommendations?')">
-                                Gaming headset?
-                            </button>
-                        </div>
-                        
-                        <div class="chat-input-container">
-                            <input type="text" id="chat-input" placeholder="Ask me anything about gaming..." maxlength="500">
-                            <button id="send-message" class="send-btn">
-                                <i class="fas fa-paper-plane"></i>
-                            </button>
-                        </div>
-                        
-                        <div class="typing-indicator" id="typing-indicator" style="display: none;">
-                            <div class="typing-dots">
-                                <span></span>
-                                <span></span>
-                                <span></span>
-                            </div>
-                            <span>AI is typing...</span>
-                        </div>
-                    </div>
-                </div>
+    <!-- Floating AI Bot (right bottom) -->
+    <div class="floating-ai-bot" id="floating-ai-bot">
+        <div class="ai-bot-circle" id="ai-bot-circle">
+            <i class="fas fa-robot"></i>
+        </div>
+        <div class="ai-chat-popup" id="ai-chat-popup">
+            <div class="chat-header">
+                <h4>beastro AI</h4>
+                <button class="close-chat" id="close-chat"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot-message"><p>Hello! How can I help you with gaming?</p></div>
+            </div>
+            <div class="chat-suggestions">
+                <button class="suggestion-btn" onclick="askQuickQuestion('Suggest a GPU for 1440p gaming')">Suggest GPU</button>
+                <button class="suggestion-btn" onclick="askQuickQuestion('PC build for under $1500')">$1500 Build</button>
+                <button class="suggestion-btn" onclick="askQuickQuestion('Best gaming headset?')">Best Headset</button>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chat-input" placeholder="Ask me anything...">
+                <button id="send-message"><i class="fas fa-paper-plane"></i></button>
             </div>
         </div>
-    </section>
+    </div>
 
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
-                    <h3>Bestro</h3>
+                    <h3>beastro</h3>
                     <p>Your ultimate destination for premium gaming PC accessories and components.</p>
                     <div class="social-links">
                         <a href="#"><i class="fab fa-facebook"></i></a>
@@ -695,7 +645,7 @@
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 Bestro. All rights reserved.</p>
+                <p>&copy; 2024 beastro. All rights reserved.</p>
             </div>
         </div>
     </footer>
@@ -836,7 +786,55 @@
                 }, 250);
             });
         });
+        // Floating bot setup (same behavior as products page)
+        function setupFloatingBot() {
+            const aiBotCircle = document.getElementById('ai-bot-circle');
+            const aiChatPopup = document.getElementById('ai-chat-popup');
+            const closeChatBtn = document.getElementById('close-chat');
+            const chatInput = document.getElementById('chat-input');
+            const sendButton = document.getElementById('send-message');
+
+            if (!aiBotCircle || !aiChatPopup) return;
+            aiBotCircle.addEventListener('click', () => {
+                aiChatPopup.classList.add('show');
+                setTimeout(() => chatInput && chatInput.focus(), 300);
+            });
+            closeChatBtn && closeChatBtn.addEventListener('click', () => aiChatPopup.classList.remove('show'));
+            sendButton && sendButton.addEventListener('click', sendMessage);
+            chatInput && chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { setupFloatingBot(); });
     </script>
+
+    <!-- Floating AI Bot Styles -->
+    <style>
+        .floating-ai-bot { position: fixed; bottom: 30px; right: 30px; z-index: 1000; }
+        .ai-bot-circle { width: 70px; height: 70px; background: linear-gradient(135deg, #06b6d4, #a78bfa); border-radius: 50%; display: grid; place-items: center; cursor: pointer; box-shadow: 0 10px 25px rgba(6, 182, 212, 0.5); border: 3px solid rgba(255, 255, 255, 0.2); }
+        .ai-bot-circle:hover { transform: scale(1.1); box-shadow: 0 12px 35px rgba(6, 182, 212, 0.6); }
+        .ai-bot-circle i { font-size: 28px; color: white; }
+        .ai-chat-popup { position: absolute; bottom: 90px; right: 0; width: 320px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); display: none; overflow: hidden; }
+        .ai-chat-popup.show { display: block; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px);} to { opacity: 1; transform: translateY(0);} }
+        .chat-header { background: linear-gradient(135deg, #06b6d4, #a78bfa); padding: 15px 20px; display:flex; justify-content: space-between; align-items: center; }
+        .chat-header h4 { color: white; margin: 0; font-size: 1.1rem; }
+        .close-chat { background: rgba(255,255,255,0.2); border: none; color: white; width: 30px; height: 30px; border-radius: 50%; cursor:pointer; display:flex; align-items:center; justify-content:center; transition: all 0.3s ease; }
+        .close-chat:hover { background: rgba(255,255,255,0.3); transform: scale(1.1); }
+        .chat-messages { padding: 20px; max-height: 200px; overflow-y: auto; }
+        .message { margin-bottom: 15px; }
+        .bot-message p { background: rgba(255,255,255,0.1); padding: 10px 15px; border-radius: 15px; color: #e5e7eb; margin:0; font-size:0.9rem; }
+        .user-message p { background: rgba(16,185,129,0.2); padding: 10px 15px; border-radius: 15px; color:#10b981; margin:0; font-size:0.9rem; text-align:right; }
+        .chat-input { padding: 15px 20px; display:flex; gap:10px; align-items:center; border-top: 1px solid rgba(255,255,255,0.1); }
+        .chat-input input { flex:1; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 8px 15px; color:#e5e7eb; font-size:0.9rem; }
+        .chat-input input:focus { outline: none; border-color:#10b981; }
+        .chat-input button { background: linear-gradient(135deg, #10b981, #059669); border: none; color: white; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; display:flex; align-items:center; justify-content:center; transition: all 0.3s ease; }
+        .chat-input button:hover { transform: scale(1.1); }
+        .chat-suggestions { padding: 15px 20px; display:flex; gap:8px; flex-wrap:wrap; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .suggestion-btn { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color:#10b981; padding:6px 12px; border-radius: 15px; cursor:pointer; font-size:0.8rem; white-space:nowrap; }
+        @media (max-width: 768px) { .floating-ai-bot { bottom:20px; right:20px; } .ai-bot-circle { width:60px; height:60px; } .ai-chat-popup { width:280px; right:-10px; } }
+    </style>
     
     <!-- Home Page Interactive Features -->
     <script>
@@ -968,11 +966,13 @@
             // Setup quiz
             setupQuiz();
             
-            // Setup chatbot
-            setupChatbot();
+            // Setup chatbot if inline widget exists on this page
+            if (document.getElementById('chatbot-toggle')) {
+                setupChatbot();
+            }
         });
 
-        // AI Chatbot with Gemini API
+        // AI Chatbot with Gemini API (also used by floating bot)
         const GEMINI_API_KEY = 'AIzaSyDsomUgyOp_rKipDubYPnssGYU3sjJbt88';
         const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent';
 
@@ -1056,7 +1056,7 @@
 
         async function sendToGemini(message) {
             const typingIndicator = document.getElementById('typing-indicator');
-            typingIndicator.style.display = 'flex';
+            if (typingIndicator) typingIndicator.style.display = 'flex';
 
             try {
                 const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
@@ -1085,7 +1085,7 @@
                 console.error('Error calling Gemini API:', error);
                 addBotMessage("I'm experiencing some technical difficulties. Please try again later or contact our support team.");
             } finally {
-                typingIndicator.style.display = 'none';
+                if (typingIndicator) typingIndicator.style.display = 'none';
             }
         }
 
@@ -1103,7 +1103,10 @@
     
     <script src="js/script.js"></script>
     <script src="js/auth.js"></script>
-    <script src="js/mobile-nav-fixed.js"></script>
+   
     <script src="js/search-filter.js"></script>
+
+
+    
 </body>
 </html> 

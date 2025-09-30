@@ -16,22 +16,22 @@ class CartManager {
         localStorage.setItem('gamingCart', JSON.stringify(this.cart));
     }
 
-    // Add item to cart
-    addToCart(product) {
+    // Add item to cart (supports quantity)
+    addToCart(product, qty = 1) {
+        const quantity = Math.max(1, parseInt(qty || 1));
         const existingItem = this.cart.find(item => item.id === product.id);
-        
         if (existingItem) {
-            existingItem.quantity += 1;
+            existingItem.quantity += quantity;
         } else {
             this.cart.push({
                 ...product,
-                quantity: 1
+                quantity
             });
         }
-        
         this.saveCart();
         this.updateCartDisplay();
-        this.showNotification(`${product.name} added to cart!`);
+        // Use global notification function
+        showNotification(`${quantity} x ${product.name} added to cart!`);
     }
 
     // Remove item from cart
@@ -155,36 +155,30 @@ if (closeCart && cartSidebar) {
 
 // Close cart when clicking outside
 document.addEventListener('click', (e) => {
-    if (cartSidebar && !cartSidebar.contains(e.target) && !cartIcon.contains(e.target)) {
+    if (!cartSidebar) return;
+    // Use composedPath to reliably determine original click context
+    const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+    const clickedInsideCart = cartSidebar.contains(e.target) || path.includes(cartSidebar);
+    const clickedCartIcon = cartIcon && (cartIcon.contains(e.target) || path.includes(cartIcon));
+    if (!clickedInsideCart && !clickedCartIcon) {
         cartSidebar.classList.remove('active');
     }
 });
 
-// Buy Now Buttons Functionality
+// Global Buy/Add buttons -> open modal first
 document.addEventListener('click', (e) => {
-    if (e.target.classList.contains('buy-now-btn')) {
-        const productId = e.target.getAttribute('data-product-id');
-        const productName = e.target.getAttribute('data-product-name');
-        const productPrice = e.target.getAttribute('data-product-price');
-        
-        // Get the product image from the product card
-        const productCard = e.target.closest('.product-card');
-        const productImage = productCard ? productCard.querySelector('.product-image img').src : '';
-        
-        const product = {
-            id: productId,
-            name: productName,
-            price: productPrice,
-            image: productImage
-        };
-        
-        cartManager.addToCart(product);
-        
-        // Open cart sidebar
-        if (cartSidebar) {
-            cartSidebar.classList.add('active');
-        }
-    }
+    const btn = e.target.closest('.buy-now-btn, .add-to-cart');
+    if (!btn) return;
+    e.preventDefault();
+
+    const productId = btn.getAttribute('data-product-id');
+    const productName = btn.getAttribute('data-product-name');
+    const productPrice = btn.getAttribute('data-product-price');
+    const productCard = btn.closest('.product-card');
+    const productImage = productCard ? (productCard.querySelector('.product-image img')?.src || '') : '';
+
+    const product = { id: productId, name: productName, price: productPrice, image: productImage };
+    openAddToCartModal(product, btn.classList.contains('buy-now-btn'));
 });
 
 // Checkout Button
@@ -549,3 +543,207 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.style.opacity = '1';
     }, 100);
 }); 
+
+// Fix navbar on scroll
+window.addEventListener('scroll', function() {
+    const navbar = document.querySelector('.navbar');
+    if (window.scrollY > 50) {
+        navbar.style.background = 'rgba(2, 6, 23, 0.98)';
+        navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.3)';
+    } else {
+        navbar.style.background = 'rgba(2, 6, 23, 0.98)';
+        navbar.style.boxShadow = 'none';
+    }
+});
+
+// Ensure navbar is properly positioned on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const navbar = document.querySelector('.navbar');
+    navbar.style.position = 'fixed';
+    navbar.style.top = '0';
+    navbar.style.left = '0';
+    navbar.style.right = '0';
+    navbar.style.zIndex = '1000';
+});
+
+
+// Mobile Navigation Toggle
+document.addEventListener('DOMContentLoaded', function() {
+    const navToggle = document.querySelector('.nav-toggle');
+    const navMenu = document.querySelector('.nav-menu');
+    
+    if (navToggle) {
+        navToggle.addEventListener('click', function() {
+            navMenu.classList.toggle('active');
+            navToggle.classList.toggle('active');
+        });
+    }
+    
+    // Close mobile menu when clicking on a link
+    const navLinks = document.querySelectorAll('.nav-link');
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            navMenu.classList.remove('active');
+            navToggle.classList.remove('active');
+        });
+    });
+    
+    // Create global Add-to-Cart Modal (used across all pages)
+    const atcOverlay = document.createElement('div');
+    atcOverlay.className = 'atc-overlay';
+    atcOverlay.innerHTML = `
+      <div class="atc-modal">
+        <button class="atc-close" aria-label="Close">&times;</button>
+        <div class="atc-body">
+          <img class="atc-image" alt="Product">
+          <div class="atc-info">
+            <h3 class="atc-name"></h3>
+            <div class="atc-price"></div>
+            <div class="atc-qty">
+              <button class="qty-btn minus">-</button>
+              <input type="number" class="qty-input" value="1" min="1">
+              <button class="qty-btn plus">+</button>
+            </div>
+            <div class="atc-actions">
+              <button class="btn btn-primary atc-confirm"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+              <button class="btn btn-secondary atc-cancel">Continue Shopping</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(atcOverlay);
+
+    // Modal element refs
+    const modal = atcOverlay.querySelector('.atc-modal');
+    const closeBtn = atcOverlay.querySelector('.atc-close');
+    const cancelBtn = atcOverlay.querySelector('.atc-cancel');
+    const confirmBtn = atcOverlay.querySelector('.atc-confirm');
+    const nameEl = atcOverlay.querySelector('.atc-name');
+    const priceEl = atcOverlay.querySelector('.atc-price');
+    const imgEl = atcOverlay.querySelector('.atc-image');
+    const qtyInput = atcOverlay.querySelector('.qty-input');
+    const minus = atcOverlay.querySelector('.qty-btn.minus');
+    const plus = atcOverlay.querySelector('.qty-btn.plus');
+
+    // Keep current product in state
+    let currentProduct = null;
+    let openShouldOpenCart = false;
+
+    window.openAddToCartModal = function(product, openCartAfter = false) {
+        currentProduct = product;
+        openShouldOpenCart = openCartAfter;
+        nameEl.textContent = product.name || 'Item';
+        priceEl.textContent = product.price ? `$${parseFloat(product.price).toFixed(2)}` : '';
+        if (product.image) imgEl.src = product.image;
+        qtyInput.value = 1;
+        atcOverlay.classList.add('active');
+        setTimeout(() => modal.classList.add('in'), 10);
+    }
+
+    function closeAtc() {
+        modal.classList.remove('in');
+        setTimeout(() => atcOverlay.classList.remove('active'), 150);
+    }
+
+    // Direct listeners
+    [closeBtn, cancelBtn].forEach(el => el && el.addEventListener('click', (e)=>{ e.stopPropagation(); closeAtc(); }));
+    // Delegated listeners on overlay (bulletproof)
+    atcOverlay.addEventListener('click', (e) => {
+        if (e.target === atcOverlay) { closeAtc(); return; }
+        const closeHit = e.target.closest('.atc-close');
+        if (closeHit) { closeAtc(); }
+    });
+    // Capture-phase global handler to defeat interfering listeners
+    document.addEventListener('click', (e) => {
+        if (!atcOverlay.classList.contains('active')) return;
+        const closeHit = e.target.closest('.atc-close');
+        if (closeHit) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeAtc();
+        }
+    }, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && atcOverlay.classList.contains('active')) closeAtc(); });
+    // Global delegated close as final fallback
+    document.addEventListener('click', (e) => {
+        const closeAny = e.target.closest('.atc-close');
+        if (closeAny && atcOverlay.classList.contains('active')) {
+            e.stopPropagation();
+            closeAtc();
+        }
+    });
+
+    minus.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const v = Math.max(1, parseInt(qtyInput.value || '1') - 1);
+        qtyInput.value = v;
+    });
+    plus.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const v = Math.max(1, parseInt(qtyInput.value || '1') + 1);
+        qtyInput.value = v;
+    });
+
+    confirmBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!currentProduct) return;
+        const qty = Math.max(1, parseInt(qtyInput.value || '1'));
+        cartManager.addToCart(currentProduct, qty);
+        closeAtc();
+        // Show confirmation dialog with OK
+        showAddConfirm(`${qty} x ${currentProduct.name} added to cart.` , () => {
+            if (openShouldOpenCart && cartSidebar) {
+                cartSidebar.classList.add('active');
+            }
+        });
+    });
+
+    // Lightweight confirmation modal with OK
+    const confirmOverlay = document.createElement('div');
+    confirmOverlay.className = 'atc-overlay';
+    confirmOverlay.innerHTML = `
+      <div class="atc-modal">
+        <button class="atc-close" aria-label="Close">&times;</button>
+        <div class="atc-body" style="grid-template-columns: 1fr">
+          <div class="atc-info" style="text-align:center">
+            <h3 class="atc-name" id="confirm-message">Added to cart</h3>
+            <div class="atc-actions" style="justify-content:center;margin-top:8px">
+              <button class="btn btn-primary atc-ok">OK</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(confirmOverlay);
+    const confirmModal = confirmOverlay.querySelector('.atc-modal');
+    const confirmClose = confirmOverlay.querySelector('.atc-close');
+    const confirmOk = confirmOverlay.querySelector('.atc-ok');
+
+    function openConfirm(msg) {
+        const msgEl = confirmOverlay.querySelector('#confirm-message');
+        if (msgEl) msgEl.textContent = msg || 'Added to cart';
+        confirmOverlay.classList.add('active');
+        setTimeout(() => confirmModal.classList.add('in'), 10);
+    }
+    function closeConfirm() {
+        confirmModal.classList.remove('in');
+        setTimeout(() => confirmOverlay.classList.remove('active'), 150);
+    }
+    [confirmClose, confirmOk].forEach(el => el && el.addEventListener('click', (e)=>{ e.stopPropagation(); closeConfirm(); }));
+    confirmOverlay.addEventListener('click', (e) => {
+        if (e.target === confirmOverlay) closeConfirm();
+        const closeHit = e.target.closest('.atc-close');
+        if (closeHit) closeConfirm();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && confirmOverlay.classList.contains('active')) closeConfirm(); });
+
+    function showAddConfirm(message, onOk) {
+        openConfirm(message);
+        const handler = () => {
+            confirmOk.removeEventListener('click', handler);
+            // Close then callback
+            closeConfirm();
+            if (typeof onOk === 'function') onOk();
+        };
+        confirmOk.addEventListener('click', handler, { once: true });
+    }
+});
